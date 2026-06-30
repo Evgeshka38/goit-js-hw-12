@@ -29,6 +29,7 @@ async function hendleSearchForm(event) {
 
   page = 1;
 
+  hideLoadMoreButton();
   showLoader();
   clearImageList();
 
@@ -52,7 +53,8 @@ async function hendleSearchForm(event) {
         'Sorry, there are no images matching <br> your search query. Please try again!'
       );
     }
-  } catch {
+  } catch (error) {
+    console.log(error);
     showNotFound('Error images get by search');
   } finally {
     hideLoader();
@@ -62,6 +64,7 @@ async function hendleSearchForm(event) {
 }
 
 export async function hendleLoadeMore() {
+  hideLoadMoreButton();
   try {
     page += 1;
 
@@ -70,8 +73,6 @@ export async function hendleLoadeMore() {
     const response = await getImagesByQuery(currentQuery, page);
 
     createGallery(response.hits);
-
-    hideLoader();
 
     checkVisbilityLoadMore(page, total);
 
@@ -86,8 +87,12 @@ export async function hendleLoadeMore() {
       });
     }
   } catch (error) {
-    hideLoader();
     console.log(error);
+    showNotFound(
+      'We are sorry, but you have reached the end of search results.'
+    );
+  } finally {
+    hideLoader();
   }
 }
 
@@ -95,9 +100,11 @@ function checkVisbilityLoadMore(page, total) {
   const totalPages = Math.ceil(total / VALUE_PERPAGE);
 
   if (page >= totalPages) {
-    refs.loadeMore.classList.add('is-hidden');
+    hideLoadMoreButton();
     showNotFound(
       'We are sorry, but you have reached the end of search results.'
     );
+  } else {
+    showLoadMoreButton();
   }
 }
